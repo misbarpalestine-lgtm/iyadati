@@ -9,7 +9,7 @@ begin
   if not is_manager(p_clinic) then raise exception 'not allowed'; end if;
   if p_role not in ('admin','reception','doctor') then raise exception 'bad role'; end if;
   if p_role = 'doctor' and not exists (select 1 from doctors where id = p_doctor and clinic_id = p_clinic) then raise exception 'doctor not in clinic'; end if;
-  insert into auth.users (email) values (lower(p_username) || '@staff.local') returning id into uid;
+  insert into auth.users (id, email) values (gen_random_uuid(), lower(p_username) || '@staff.local') returning id into uid;
   insert into staff_accounts (user_id, username, password_hash, must_change_password) values (uid, lower(p_username), p_hash, true);
   insert into clinic_members (clinic_id, user_id, role, doctor_id) values (p_clinic, uid, p_role, case when p_role = 'doctor' then p_doctor end);
   insert into audit_logs (clinic_id, actor, action, entity, entity_id, data)

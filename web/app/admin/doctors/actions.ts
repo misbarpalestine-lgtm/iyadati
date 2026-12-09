@@ -55,13 +55,11 @@ export async function deleteOffAction(fd: FormData) {
 }
 
 // الغرفة والصورة (تعديل ٢٠٢٦-١٢-٠٩)
-import { mkdir, writeFile } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
-import nodePath from 'node:path';
 import { asUser as asUserX } from '@/lib/db';
 import { requireRole as requireRoleX } from '@/lib/auth';
 import { redirect as redirectX } from 'next/navigation';
-import { DIR as DIRX } from '@/lib/reports';
+import { putFile } from '@/lib/storage';
 export async function extraAction(fd: FormData) {
   const m = await requireRoleX(['owner', 'admin']);
   const id = String(fd.get('id') ?? ''); const room = String(fd.get('room') ?? '').slice(0, 20);
@@ -73,8 +71,7 @@ export async function extraAction(fd: FormData) {
     const ext = b[0] === 0xff && b[1] === 0xd8 ? 'jpg' : b.subarray(1, 4).toString() === 'PNG' ? 'png' : b.subarray(8, 12).toString() === 'WEBP' ? 'webp' : null;
     if (!ext) redirectX(`/admin/doctors?d=${id}&err=${encodeURIComponent('الصورة لازم تكون JPG أو PNG أو WEBP')}`);
     rel = `${m.clinicId}/doctors/${randomBytes(12).toString('hex')}.${ext}`;
-    await mkdir(nodePath.join(DIRX, m.clinicId, 'doctors'), { recursive: true });
-    await writeFile(nodePath.join(DIRX, rel), b);
+    await putFile(rel, b, ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg');
   }
   await asUserX(m.uid, (c) => c.query('select admin_doctor_extra($1,$2,$3,$4)', [id, room, rel, rel !== null]));
   redirectX(`/admin/doctors?d=${id}&msg=${encodeURIComponent('انحفظت الغرفة/الصورة')}`);

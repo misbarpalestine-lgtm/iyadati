@@ -136,3 +136,30 @@ export async function noticeWhatsapp(uid: string, noticeId: string): Promise<str
     return waLink(n.phone, text);
   }))!;
 }
+
+// ===== إعدادات الذكاء الاصطناعي (مفتاح المزوّد) — أُضيفت ٢٠٢٦-١٢-١٠ =====
+import { seal, hint as keyHint, SecretError } from './secretbox';
+import { UserError as UE } from './reception';
+
+export type AiStatus = { provider: 'gemini' | 'deepseek' | 'both'; hint: string | null; enabled: boolean; set_at: Date | null };
+
+export async function aiStatus(uid: string, clinicId: string): Promise<AiStatus> {
+  const r = await asUser(uid, async (c) => (await c.query<AiStatus>('select * from lab_ai_status($1)', [clinicId])).rows[0]);
+  return r ?? { provider: 'gemini', hint: null, enabled: false, set_at: null };
+}
+
+/** p_key: مفتاح جديد، أو '' للمسح، أو null لتركه زي ما هو */
+export async function saveAi(uid: string, clinicId: string, provider: string, rawKey: string | null) {
+  if (!['gemini', 'deepseek', 'both'].includes(provider)) throw new UE('مزوّد غير معروف');
+  let enc: string | null = null;
+  if (rawKey !== null) {
+    const k = rawKey.trim();
+    if (k === '') enc = '';
+    else {
+      if (k.length < 20 || /\s/.test(k)) throw new UE('المفتاح مش شكله صحيح');
+      try { enc = seal(k); } catch (e) { if (e instanceof SecretError) throw new UE(e.message); throw e; }
+    }
+  }
+  const h = rawKey && rawKey.trim() ? keyHint(rawKey.trim()) : null;
+  await asUser(uid, (c) => c.query('select lab_ai_key_save($1,$2,$3,$4)', [clinicId, provider, enc, h]));
+}

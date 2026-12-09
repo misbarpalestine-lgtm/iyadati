@@ -1,7 +1,6 @@
-import { mkdir, writeFile, unlink } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
-import path from 'node:path';
 import { asUser, asAnon } from './db';
+import { putFile, delFile, localCopy, DIR } from './storage';
 import { UserError } from './reception';
 import { clean, translateFile, TranslateError, type Translation } from './translate';
 import { toWaNumber } from './phone';
@@ -11,7 +10,7 @@ export const KIND_AR: Record<Kind, string> = { lab: 'المختبر', imaging: '
 export type Report = { id: string; kind: Kind; title: string; status: 'draft' | 'approved' | 'revoked'; patient_name: string; phone: string;
   file_mime: string | null; translation: Translation | null; created_at: Date; approved_at: Date | null; viewed_at: Date | null };
 
-export const DIR = path.resolve(process.env.REPORTS_DIR || path.join(process.cwd(), 'storage', 'reports'));
+export { DIR };
 const MAX = 10 * 1024 * 1024;
 const EXT: Record<string, string> = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
@@ -55,23 +54,24 @@ export async function create(uid: string, clinicId: string, kind: Kind, name: st
   const mime = sniff(buf);
   if (!mime) throw new UserError('الملف لازم يكون PDF أو صورة (JPG/PNG/WEBP)');
   const rel = `${clinicId}/${randomBytes(16).toString('hex')}.${EXT[mime]}`;
-  await mkdir(path.join(DIR, clinicId), { recursive: true });
-  await writeFile(path.join(DIR, rel), buf, { flag: 'wx' });
+  await putFile(rel, buf, mime);
   try {
     return await asUser(uid, async (c) => {
       const id = (await c.query('select report_create($1,$2,$3,$4,$5) id', [clinicId, kind, name, phone.replace(/[\s-]/g, ''), title])).rows[0].id as string;
       await c.query('select report_set_file($1,$2,$3)', [id, rel, mime]);
       return id;
     });
-  } catch (e) { await unlink(path.join(DIR, rel)).catch(() => {}); dbErr(e); }
+  } catch (e) { await delFile(rel); dbErr(e); }
 }
 
 export async function translate(uid: string, id: string) {
   const f = await asUser(uid, async (c) => (await c.query<{ file_path: string; file_mime: string }>('select * from report_file_staff($1)', [id])).rows[0]);
   if (!f?.file_path) throw new UserError('ما لقيت الملف');
   let t: Translation;
-  try { t = await translateFile(path.join(DIR, f.file_path), f.file_mime); }
+  const tmp = await localCopy(f.file_path);
+  try { t = await translateFile(tmp.file, f.file_mime); }
   catch (e) { if (e instanceof TranslateError) throw new UserError(e.message); throw e; }
+  finally { await tmp.cleanup(); }
   try { await asUser(uid, (c) => c.query('select report_save_translation($1,$2)', [id, JSON.stringify(t)])); } catch (e) { dbErr(e); }
 }
 
