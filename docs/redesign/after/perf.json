@@ -1,0 +1,12 @@
+{
+ "reception": 376,
+ "public": 317,
+ "admin": 76,
+ "doctors": 385,
+ "doctor": 313,
+ "data": {
+  "appointments": "13",
+  "doctors": "11",
+  "patients": "9"
+ }
+}

@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.env
+.env.*
+!.env.example
+web/storage/
+storage/
+*.log
+__pycache__/
+*.dump
+*.tgz

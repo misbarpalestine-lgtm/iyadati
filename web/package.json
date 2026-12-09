@@ -1,0 +1,30 @@
+{
+  "name": "iyadati-web",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "seed": "node scripts/seed.mjs",
+    "sweeper": "node scripts/sweeper.mjs",
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "lucide-react": "^1.89.0",
+    "next": "16.5.1",
+    "pg": "8.23.1",
+    "qrcode": "^1.5.4",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "server-only": "^0.0.1",
+    "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.0",
+    "@types/pg": "8.15.5",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "19.2.2",
+    "@types/web-push": "^3.6.4",
+    "typescript": "5.9.3"
+  }
+}

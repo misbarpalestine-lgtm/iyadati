@@ -1,0 +1,13 @@
+# نظام التصميم — عيادتي
+- **المصدر الوحيد للألوان:** أول `:root` بـ `web/app/globals.css`. منه بتغيّر الهوية كلها.
+- الوضع الليلي: `[data-theme=dark]` بنفس الملف، وبينحفظ بـ localStorage (`iy-theme`) وبينطبق قبل الرسم.
+- التباين: النعناعي والبرتقالي والمرجاني للتعبئة والحدود. للنصوص الصغيرة في درجات أغمق (`--c-*-text`).
+- الحالات ما بتعتمد على اللون لحاله: كل حالة إلها نص، وحالات الأطباء إلها رمز.
+- الخط Cairo (400–800)، والأيقونات من lucide-react.
+- المكونات (`web/app/ui/`):
+  - الهيكل: AppShell / Shell (القائمة والشريط)، Logo / LogoMark، Icon
+  - البحث والحجز: GlobalSearch، BookingModal
+  - الموعد: AppointmentDrawer، CopyLink، CopyText
+  - العرض (parts.tsx): Kpi = StatCard، Donut، DoctorCard، StatusPill، Empty، PageHead
+  - التقويم: `app/calendar/CalGrid.tsx`
+- الفئات: `.kpi .panel .dcard .tbl .filters .drawer .modal .cal-* .tv-* .skel` (هيكل تحميل).
