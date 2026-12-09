@@ -1,3 +1,4 @@
+import AppShell from '@/app/ui/AppShell';
 import { requireRole } from '@/lib/auth';
 import { doctorDay } from '@/lib/doctor';
 import { callNextAction, stateAction } from './actions';
@@ -16,7 +17,7 @@ const ST: Record<string, [string, string, string]> = {
 export default async function DoctorPage() {
   const m = await requireRole(['doctor']);
   const data = await doctorDay(m.uid);
-  if (!data) return <main className="wrap"><p>الحساب مش مربوط بدكتور.</p></main>;
+  if (!data) return <AppShell me={m}><main className="wrap"><div className="card" style={{ padding: 20, marginTop: 16 }}>الحساب مش مربوط بدكتور. احكي مع المدير.</div></main></AppShell>;
   const { doctor, appts } = data;
   const cur = appts.find((a) => a.status === 'in_room');
   const waiting = appts.filter((a) => a.status === 'arrived').sort((a, b) => (a.queue_no ?? 1e9) - (b.queue_no ?? 1e9));

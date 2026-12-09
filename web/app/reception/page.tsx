@@ -34,11 +34,23 @@ export default async function Reception({ searchParams }: { searchParams: Promis
   const meUser = await requireRole(['owner', 'admin', 'reception']);
   const uid = meUser.uid;
   const ctx = await getContext(uid);
-  if (!ctx) return <main className="wrap"><p>حسابك مش مربوط بعيادة.</p></main>;
+  if (!ctx) return <AppShell me={meUser}><main className="wrap"><div className="card" style={{ padding: 20, marginTop: 16 }}>حسابك مش مربوط بعيادة. احكي مع المدير.</div></main></AppShell>;
   const sp = await searchParams;
   const doctor = ctx.doctors.find((d) => d.id === sp.doctor) ?? ctx.doctors[0];
   const day = /^\d{4}-\d{2}-\d{2}$/.test(sp.day || '') ? sp.day! : ctx.today;
-  if (!doctor) return <main className="wrap"><p>ما في دكاترة مضافين للعيادة.</p></main>;
+  if (!doctor) return (
+    <AppShell me={meUser}>
+      <main className="wrap" style={{ maxWidth: 560 }}>
+        <div className="card" style={{ padding: 20, display: 'grid', gap: 10, marginTop: 16 }}>
+          <h2 style={{ margin: 0, fontSize: 18 }}>ما في دكاترة بعد</h2>
+          <p className="muted" style={{ margin: 0 }}>عشان تبلّش حجز، ضيف دكتور وحدّدله دوام.</p>
+          {['owner', 'admin'].includes(meUser.role)
+            ? <a className="btn" style={{ justifySelf: 'start' }} href="/admin/doctors">ضيف دكتور</a>
+            : <p className="muted" style={{ margin: 0 }}>احكي مع المدير يضيف الدكاترة.</p>}
+        </div>
+      </main>
+    </AppShell>
+  );
 
   const counts = await docCounts(uid, ctx.clinic.id, day);
   const [d, offers, orph, notices] = await Promise.all([getDay(uid, ctx.clinic.id, doctor.id, day), getOpenOffers(uid, ctx.clinic.id), orphans(uid, ctx.clinic.id), pendingNotices(uid, ctx.clinic.id)]);
