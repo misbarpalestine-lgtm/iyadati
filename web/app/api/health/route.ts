@@ -22,6 +22,6 @@ export async function GET() {
   } catch (e) {
     const x = e as { code?: string; name?: string; severity?: string };
     return NextResponse.json({ db: 'fail', code: x.code ?? null, name: x.name ?? null, env },
-      { status: 500, headers: { 'cache-control': 'no-store' } });
+      { headers: { "cache-control": "no-store" } });
   }
 }
