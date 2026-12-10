@@ -286,3 +286,11 @@ a.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
 @keyframes pulse{0%{stroke-dashoffset:1400}60%,100%{stroke-dashoffset:0}}
 .login-card{position:relative;width:min(420px,100%);background:var(--c-card);border-radius:22px;padding:28px 24px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
 @media (max-width:640px){.gsearch{min-width:0;flex:1 1 0}.gsearch input{padding-inline-start:34px;font-size:13px}.topbar .icon-btn{width:36px;height:36px}.user-chip{padding:2px;border:0}.topbar>.btn{padding:0 10px}.shell{overflow-x:clip}}
+
+/* صندوق التهيئة: ورقة بتطلع من تحت على الموبايل، وبالنص على الشاشات العريضة */
+.sheet{position:fixed;inset:0;background:rgba(15,39,66,.72);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet>.sheet-box{background:var(--ivory);width:100%;max-width:520px;max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:20px 18px 24px}
+@media (min-width:720px){
+  .sheet{align-items:center;padding:24px}
+  .sheet>.sheet-box{border-radius:18px;max-height:86vh}
+}

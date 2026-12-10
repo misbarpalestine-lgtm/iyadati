@@ -96,8 +96,8 @@ export default function Onboarding({ mode, vapid }: { mode: Mode; vapid: string 
   const showInstall = !installed && plat !== 'desktop';
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="onb-title" style={{ position: 'fixed', inset: 0, background: 'rgba(15,39,66,.72)', zIndex: 50, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-      <div style={{ background: 'var(--ivory)', width: '100%', maxWidth: 520, maxHeight: '92vh', overflowY: 'auto', borderRadius: '18px 18px 0 0', padding: '20px 18px 24px' }}>
+    <div role="dialog" aria-modal="true" aria-labelledby="onb-title" className="sheet">
+      <div className="sheet-box">
         <h2 id="onb-title" style={{ margin: 0, fontSize: 21 }}>{staff ? 'قبل ما تبلّش: فعّل الإشعارات' : 'خلّي مواعيدك قريبة منك'}</h2>
         <p className="muted" style={{ margin: '6px 0 14px', fontSize: 14 }}>
           {staff ? 'عشان توصلك الحجوزات الجديدة، والعروض، ووصول المرضى لحظة بلحظة.' : 'ثبّت التطبيق على شاشتك، وفعّل الإشعارات عشان يوصلك «قرب دورك» و«صار في موعد أقرب».'}
