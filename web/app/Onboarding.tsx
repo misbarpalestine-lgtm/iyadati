@@ -76,6 +76,8 @@ export default function Onboarding({ mode, vapid }: { mode: Mode; vapid: string 
 
   const enable = async () => {
     setErr(null); setBusy(true);
+    // مفتاح VAPID ناقص عالخادم → الاشتراك بيفشل برسالة عامة. منوضّح السبب بدل ما نحيّر المستخدم.
+    if (!vapid) { setErr('الإشعارات مش مضبوطة على الخادم (مفتاح VAPID ناقص). احكي مع المدير.'); setBusy(false); return; }
     try {
       const p = await Notification.requestPermission();
       setPerm(p);
@@ -133,6 +135,10 @@ export default function Onboarding({ mode, vapid }: { mode: Mode; vapid: string 
           <div style={{ fontWeight: 700, marginBottom: 6 }}>{showInstall ? '٢. ' : ''}فعّل الإشعارات</div>
           {subscribed ? (
             <div className="ok" style={{ marginTop: 0 }}>✓ الإشعارات مفعّلة على هالجهاز</div>
+          ) : !vapid ? (
+            <p style={{ margin: 0, fontSize: 15, lineHeight: 1.8 }}>
+              الإشعارات مش مضبوطة على الخادم بعد (مفتاح VAPID ناقص). احكي مع المدير — باقي البرنامج بيشتغل عادي.
+            </p>
           ) : perm === 'unsupported' || iosNeedsInstall ? (
             <p style={{ margin: 0, fontSize: 15, lineHeight: 1.8 }}>
               {iosNeedsInstall ? 'على الآيفون الإشعارات بتشتغل بس من التطبيق المثبّت. ثبّته (الخطوة ١)، افتحه من الأيقونة، وبتطلعلك هالشاشة لتفعّل.' : 'هالمتصفح ما بيدعم الإشعارات. جرّب Chrome أو Edge أو Safari حديث.'}
