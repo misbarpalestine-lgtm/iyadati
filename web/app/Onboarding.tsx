@@ -181,7 +181,8 @@ export default function Onboarding({ mode, vapid }: { mode: Mode; vapid: string 
             <button className="btn" onClick={() => { if (!staff) sessionStorage.setItem('iy-onb-later', '1'); setOpen(false); }}>تمام، كمّل</button>
           ) : !staff ? (
             <button className="btn ghost sm" onClick={() => { sessionStorage.setItem('iy-onb-later', '1'); setOpen(false); }}>مش هلّق</button>
-          ) : (perm === 'unsupported' || err) ? (
+          ) : (perm === 'unsupported' || err || !vapid || iosNeedsInstall) ? (
+            // لازم يضل في طريق للخروج بكل حالة ما بيقدر فيها يفعّل، وإلا بينحبس الموظف بالصندوق
             <button className="btn ghost sm" onClick={() => { sessionStorage.setItem('iy-onb-unsupported', '1'); setOpen(false); }}>{perm === 'unsupported' ? 'كمّل بدون إشعارات (الجهاز ما بيدعم)' : 'كمّل هلّق بدون إشعارات'}</button>
           ) : null}
         </div>
