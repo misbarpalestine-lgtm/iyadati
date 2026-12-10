@@ -8,7 +8,9 @@ import path from 'node:path';
  * - على Vercel: القرص مش دائم، فبنستعمل Supabase Storage (bucket خاص، مش عام).
  * بينختار لحاله حسب متغيرات البيئة. المفتاح السري بيضل عالخادم بس.
  */
-export const DIR = path.resolve(process.env.REPORTS_DIR || path.join(process.cwd(), 'storage', 'reports'));
+// مسار ثابت تحت مجلد المشروع. لازم يكون ثابت: لو كان جاي من متغير بيئة،
+// Next بيحسب إنه ممكن يقرأ أي مكان، فبيحشر كل ملفات المشروع بنسخة النشر.
+export const DIR = path.join(process.cwd(), 'storage', 'reports');
 
 const URL_ = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const KEY = process.env.SUPABASE_SERVICE_KEY || '';
