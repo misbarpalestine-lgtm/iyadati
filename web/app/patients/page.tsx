@@ -6,6 +6,7 @@ import { waLink } from '@/lib/phone';
 import AppShell from '@/app/ui/AppShell';
 import { PageHead, Empty, ar } from '@/app/ui/parts';
 import CopyLink from '@/app/ui/CopyLink';
+import PatientSearchBox from './SearchBox';
 import { patientAdd, patientEdit, patientRotateLinks } from './actions';
 
 export const dynamic = 'force-dynamic';
@@ -50,7 +51,7 @@ export default async function PatientsPage({ searchParams }: { searchParams: Pro
       {sp.msg && <div className="ok" role="status">{sp.msg}</div>}
       <div style={{ display: 'grid', gridTemplateColumns: d || sp.new ? 'minmax(0,1fr) minmax(0,1.2fr)' : '1fr', gap: 16, alignItems: 'start', marginTop: 12 }} className="wl">
         <section className="panel" aria-label="قائمة المرضى">
-          <form className="filters" style={{ padding: 12, margin: 0 }} action="/patients"><div style={{ flex: 1 }}><label htmlFor="pq">بحث بالاسم أو الرقم</label><input id="pq" name="q" defaultValue={q} /></div><button className="btn sm">دوّر</button></form>
+          <form className="filters" style={{ padding: 12, margin: 0 }} action="/patients"><PatientSearchBox q={q} /><button className="btn sm">دوّر</button></form>
           {data.list.length === 0 ? <Empty>ما في مرضى.</Empty> : (
             <table className="tbl"><thead><tr><th>المريض</th><th>الرقم</th><th>جاي</th><th>العيلة</th></tr></thead><tbody>
               {data.list.map((p) => <tr key={p.id} style={sp.id === p.id ? { background: 'var(--c-primary-soft)' } : undefined}>
