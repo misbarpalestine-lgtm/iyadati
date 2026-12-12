@@ -1,12 +1,42 @@
 import AppShell from '@/app/ui/AppShell';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
+import { randomBytes } from 'node:crypto';
 import { requireRole } from '@/lib/auth';
-import { clinicSettings, saveSettings, aiStatus, saveAi } from '@/lib/manage';
+import { clinicSettings, saveSettings, aiStatus, saveAi, currentLogo, setLogo } from '@/lib/manage';
 import { UserError } from '@/lib/reception';
+import { putFile, delFile } from '@/lib/storage';
 import AdminHeader from '../AdminHeader';
 
 export const dynamic = 'force-dynamic';
+
+async function saveLogoAction(fd: FormData) {
+  'use server';
+  const m = await requireRole(['owner', 'admin']);
+  const f = fd.get('logo') as File | null;
+  if (!f || f.size === 0) redirect('/admin/settings?err=' + encodeURIComponent('اختار صورة الشعار'));
+  if (f.size > 2 * 1024 * 1024) redirect('/admin/settings?err=' + encodeURIComponent('الصورة أكبر من ٢ ميغا'));
+  const b = Buffer.from(await f.arrayBuffer());
+  const ext = b[0] === 0xff && b[1] === 0xd8 ? 'jpg' : b.subarray(1, 4).toString() === 'PNG' ? 'png' : b.subarray(8, 12).toString() === 'WEBP' ? 'webp' : null;
+  if (!ext) redirect('/admin/settings?err=' + encodeURIComponent('الصورة لازم تكون JPG أو PNG أو WEBP'));
+  const rel = `${m.clinicId}/logo/${randomBytes(12).toString('hex')}.${ext}`;
+  await putFile(rel, b, ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg');
+  const old = await currentLogo(m.uid, m.clinicId);
+  await setLogo(m.uid, m.clinicId, rel);
+  if (old) await delFile(old);
+  revalidatePath('/admin/settings');
+  redirect('/admin/settings?msg=' + encodeURIComponent('انحفظ الشعار'));
+}
+
+async function removeLogoAction() {
+  'use server';
+  const m = await requireRole(['owner', 'admin']);
+  const old = await currentLogo(m.uid, m.clinicId);
+  await setLogo(m.uid, m.clinicId, null);
+  if (old) await delFile(old);
+  revalidatePath('/admin/settings');
+  redirect('/admin/settings?msg=' + encodeURIComponent('انشال الشعار'));
+}
 
 async function save(fd: FormData) {
   'use server';
@@ -45,6 +75,19 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           <div><label htmlFor="co">مهلة الرد على عرض موعد (دقايق، ٢–٦٠)</label><input id="co" name="offer" type="number" min={2} max={60} required defaultValue={c.offer_minutes} dir="ltr" /></div>
           <div className="muted">رابط الصفحة العامة: <span dir="ltr">/c/{c.slug}</span> (ثابت — تغييره بيخرّب الأكواد المطبوعة)</div>
           <button className="btn">حفظ</button>
+        </form>
+
+        <form action={saveLogoAction} className="card" style={{ padding: 18, marginTop: 16, display: 'grid', gap: 14 }} encType="multipart/form-data">
+          <h2 style={{ margin: 0, fontSize: 17 }}>شعار المستوصف</h2>
+          <p className="muted" style={{ margin: 0 }}>بيظهر بقوالب الطباعة والتقارير الإدارية.</p>
+          {c.logo_path && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <img src="/clinic-logo" alt="الشعار الحالي" style={{ maxHeight: 60, maxWidth: 160, objectFit: 'contain', border: '1px solid var(--line2)', borderRadius: 6, padding: 4 }} />
+              <button formAction={removeLogoAction} className="btn ghost sm">احذف الشعار</button>
+            </div>
+          )}
+          <div><input name="logo" type="file" accept="image/jpeg,image/png,image/webp" /></div>
+          <button className="btn">ارفع الشعار</button>
         </form>
 
         <form action={saveAiAction} className="card" style={{ padding: 18, marginTop: 16, display: 'grid', gap: 14 }}>

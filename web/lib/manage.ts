@@ -78,12 +78,21 @@ export async function deleteBlock(uid: string, id: string) {
 }
 
 export async function clinicSettings(uid: string, clinicId: string) {
-  return (await run(uid, async (c) => (await c.query<{ name: string; slug: string; offer_minutes: number }>('select name, slug, offer_minutes from clinics where id = $1', [clinicId])).rows[0]))!;
+  return (await run(uid, async (c) => (await c.query<{ name: string; slug: string; offer_minutes: number; logo_path: string | null }>('select name, slug, offer_minutes, logo_path from clinics where id = $1', [clinicId])).rows[0]))!;
 }
 
 export async function saveSettings(uid: string, clinicId: string, name: string, offerMinutes: number) {
   if (name.trim().length < 3) throw new UserError('اكتب اسم المستوصف');
   await run(uid, async (c) => { const r = await c.query('update clinics set name = $2, offer_minutes = $3 where id = $1', [clinicId, name.trim(), offerMinutes]); if (!r.rowCount) throw new UserError('ما عندك صلاحية'); });
+}
+
+/** بيرجّع مسار الشعار الحالي (حتى نمسحه بعد ما نحفظ الجديد) */
+export async function currentLogo(uid: string, clinicId: string) {
+  return (await run(uid, async (c) => (await c.query<{ logo_path: string | null }>('select logo_path from clinics where id = $1', [clinicId])).rows[0]?.logo_path ?? null))!;
+}
+
+export async function setLogo(uid: string, clinicId: string, rel: string | null) {
+  await run(uid, async (c) => { const r = await c.query('update clinics set logo_path = $2 where id = $1', [clinicId, rel]); if (!r.rowCount) throw new UserError('ما عندك صلاحية'); });
 }
 
 export async function orphans(uid: string, clinicId: string) {
