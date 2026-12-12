@@ -147,7 +147,7 @@ summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:n
 
 /* ===================== مكونات مشتركة ===================== */
 .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
-.kpis.k5{grid-template-columns:repeat(5,minmax(0,1fr))}.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpis.k5{grid-template-columns:repeat(5,minmax(0,1fr))}.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}.kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .kpi{background:var(--c-card);border:1px solid var(--c-line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);text-decoration:none;color:var(--c-text);display:flex;flex-direction:column;gap:6px;transition:transform .12s,box-shadow .15s;position:relative;min-width:0}
 a.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
 .kpi .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center}
@@ -205,7 +205,7 @@ a.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
 @keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:1280px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.dash{grid-template-columns:1fr}}
-@media (max-width:640px){.kpis,.kpis.k5,.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .v{font-size:24px}.page-h h1{font-size:20px}}
+@media (max-width:640px){.kpis,.kpis.k5,.kpis.k4,.kpis.k3{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .v{font-size:24px}.page-h h1{font-size:20px}}
 
 /* ===================== البحث المركزي ===================== */
 .gsearch{position:relative;flex:1 1 320px;max-width:560px;min-width:200px}

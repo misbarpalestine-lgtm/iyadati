@@ -39,7 +39,7 @@ export default async function DoctorPage() {
       </header>
 
       <main style={{ padding: 14, display: 'grid', gap: 11 }}>
-        <div className="kpis" style={{ gridTemplateColumns: 'repeat(3,1fr)' }} aria-label="ملخص اليوم">
+        <div className="kpis k3" aria-label="ملخص اليوم">
           <div className="kpi" style={{ padding: 10 }}><span className="k">بيستنوا</span><span className="v" style={{ fontSize: 24, color: 'var(--c-orange-text)' }}>{ar(waiting.length)}</span></div>
           <div className="kpi" style={{ padding: 10 }}><span className="k">باقي</span><span className="v" style={{ fontSize: 24 }}>{ar(appts.filter((a) => a.status === 'booked').length)}</span></div>
           <div className="kpi" style={{ padding: 10 }}><span className="k">خلصوا</span><span className="v" style={{ fontSize: 24, color: 'var(--c-mint-text)' }}>{ar(done)} من {ar(appts.length)}</span></div>
