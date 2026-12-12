@@ -1,5 +1,6 @@
 import 'server-only';
-import { pool, asAnon } from './db';
+import { pool, asAnon, asUser } from './db';
+import { dispatchOnce } from './dispatch.mjs';
 
 export type Sub = { endpoint: string; keys: { p256dh: string; auth: string } };
 export const vapidPublic = () => process.env.VAPID_PUBLIC_KEY || '';
@@ -28,4 +29,22 @@ export async function hasStaffSub(uid: string) {
 export async function saveFamilySub(token: string, s: Sub) {
   if (!valid(s) || !/^[0-9a-f]{48}$/.test(token)) return false;
   return asAnon(async (c) => (await c.query<{ ok: boolean }>('select family_subscribe($1,$2,$3,$4) ok', [token, s.endpoint, s.keys.p256dh, s.keys.auth])).rows[0].ok);
+}
+
+/** زر فحص الإشعارات: بيحط صف تجربة بالطابور وبيبعته فورًا (من غير ما يستنى الكرون). */
+export async function testNotifyFront(uid: string, clinicId: string) {
+  await asUser(uid, (c) => c.query('select test_notify_front($1)', [clinicId]));
+  return dispatchNow();
+}
+export async function testNotifyDoctor(uid: string, clinicId: string, doctorId: string) {
+  await asUser(uid, (c) => c.query('select test_notify_doctor($1,$2)', [clinicId, doctorId]));
+  return dispatchNow();
+}
+export async function testNotifyFamily(token: string) {
+  if (!/^[0-9a-f]{48}$/.test(token)) return { sent: 0, error: 'bad token' };
+  await asAnon((c) => c.query('select test_notify_family($1)', [token]));
+  return dispatchNow();
+}
+async function dispatchNow() {
+  return dispatchOnce(pool);
 }

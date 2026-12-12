@@ -4,6 +4,7 @@ import { family, offer as getOffer } from '@/lib/patient';
 import { cancelAction, respondAction, earlierAction, ackMoveAction } from './actions';
 import Countdown from './Countdown';
 import Onboarding from '@/app/Onboarding';
+import TestNotify from './TestNotify';
 import { vapidPublic } from '@/lib/push';
 
 export const dynamic = 'force-dynamic';
@@ -88,6 +89,7 @@ export default async function PatientPage({ params, searchParams }: {
   return (
     <Shell label={fam.label}>
       <Onboarding mode={{ kind: 'family', token }} vapid={vapidPublic()} />
+      <TestNotify token={token} />
       {sp.msg && MSG[sp.msg] && <div className="ok" role="status" style={{ marginTop: 0 }}>{MSG[sp.msg]}</div>}
       {sp.err && <div className="err" role="alert" style={{ marginTop: 0 }}>{ERR[sp.err] ?? ERR.error}</div>}
 

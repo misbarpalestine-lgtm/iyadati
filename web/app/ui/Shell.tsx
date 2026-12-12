@@ -21,6 +21,17 @@ export default function Shell({ nav, badges, alerts, user, clinicName, tz, canBo
   const [online, setOnline] = useState(true);
   const [menu, setMenu] = useState<'' | 'bell' | 'user'>('');
   const [book, setBook] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [testMsg, setTestMsg] = useState('');
+  const testNotif = async () => {
+    setTesting(true); setTestMsg('');
+    try {
+      const r = await fetch('/api/push/test/staff', { method: 'POST' });
+      const j = await r.json();
+      setTestMsg(!j.ok ? 'صار خطأ، جرّب كمان مرة' : j.sent ? `انبعت لـ ${ar(j.sent)} جهاز مشترك` : 'ما في جهاز مشترك إشعارات هون — فعّلها الأول');
+    } catch { setTestMsg('صار خطأ بالشبكة'); }
+    setTesting(false);
+  };
   useEffect(() => {
     try { setMini(localStorage.getItem('iy-side') === 'mini'); setDark(document.documentElement.dataset.theme === 'dark'); } catch {}
     setOnline(navigator.onLine);
@@ -108,6 +119,8 @@ export default function Shell({ nav, badges, alerts, user, clinicName, tz, canBo
             </button>
             {menu === 'user' && (
               <div className="menu" role="menu">
+                <button type="button" role="menuitem" onClick={testNotif} disabled={testing}><Bell size={16} />{testing ? 'عم يبعت…' : 'فحص الإشعارات'}</button>
+                {testMsg && <div className="muted" style={{ padding: '2px 10px 6px', fontSize: 12.5 }}>{testMsg}</div>}
                 <Link href="/change-password" role="menuitem"><KeyRound size={16} />كلمة السر</Link>
                 <form action="/logout" method="post"><button role="menuitem"><LogOut size={16} />خروج</button></form>
               </div>
