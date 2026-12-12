@@ -2,7 +2,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Menu, ChevronsRight, ChevronsLeft, Bell, Sun, Moon, Wifi, WifiOff, Plus, ChevronRight, ChevronLeft, CalendarDays, KeyRound, LogOut, ChevronDown } from 'lucide-react';
+import { Menu, ChevronsRight, ChevronsLeft, Bell, Sun, Moon, Wifi, WifiOff, Plus, ChevronRight, ChevronLeft, CalendarDays, KeyRound, LogOut, ChevronDown, QrCode, X } from 'lucide-react';
 import Logo from './Logo';
 import Icon from './Icon';
 import GlobalSearch from './GlobalSearch';
@@ -21,6 +21,17 @@ export default function Shell({ nav, badges, alerts, user, clinicName, tz, canBo
   const [online, setOnline] = useState(true);
   const [menu, setMenu] = useState<'' | 'bell' | 'user'>('');
   const [book, setBook] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
+  const [qr, setQr] = useState<{ name: string; url: string; svg: string } | null>(null);
+  const [qrErr, setQrErr] = useState('');
+  const openQr = async () => {
+    setQrOpen(true);
+    if (qr) return;
+    try {
+      const r = await fetch('/api/qr'); const j = await r.json();
+      if (j.ok) setQr(j); else setQrErr('ما قدرنا نجيب الكود');
+    } catch { setQrErr('صار خطأ بالشبكة'); }
+  };
   const [testing, setTesting] = useState(false);
   const [testMsg, setTestMsg] = useState('');
   const testNotif = async () => {
@@ -99,6 +110,7 @@ export default function Shell({ nav, badges, alerts, user, clinicName, tz, canBo
           {canBook && <button type="button" className="btn" onClick={() => setBook(true)} aria-label="حجز موعد جديد"><Plus size={18} /><span className="desk-only">حجز موعد جديد</span></button>}
           <span className={`net ${online ? 'on' : 'off'} desk-only`} role="status" aria-live="polite">{online ? <Wifi size={14} /> : <WifiOff size={14} />}{online ? 'متصل' : 'مقطوع'}</span>
           <button type="button" className="icon-btn" onClick={toggleTheme} aria-label={dark ? 'الوضع النهاري' : 'الوضع الليلي'}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
+          <button type="button" className="icon-btn" onClick={openQr} aria-label="كود المستوصف — صوّر المريض"><QrCode size={18} /></button>
           <div style={{ position: 'relative' }}>
             <button type="button" className="icon-btn" onClick={() => setMenu(menu === 'bell' ? '' : 'bell')} aria-label={`الإشعارات (${alerts.length})`} aria-expanded={menu === 'bell'}>
               <Bell size={18} />{alerts.length > 0 && <span className="badge">{ar(alerts.length)}</span>}
@@ -131,6 +143,23 @@ export default function Shell({ nav, badges, alerts, user, clinicName, tz, canBo
         <div className="content">{children}</div>
       </div>
       {book && <BookingModal onClose={() => { setBook(false); if (sp.get('book')) { const q = new URLSearchParams(sp.toString()); q.delete('book'); router.replace(`${path}?${q}`); } }} />}
+      {qrOpen && (
+        <>
+          <div className="overlay" onClick={() => setQrOpen(false)} />
+          <div className="modal" role="dialog" aria-modal="true" aria-labelledby="qr-title">
+            <div className="drawer-h"><h2 id="qr-title" style={{ margin: 0, fontSize: 18 }} className="spacer">كود الحجز — صوّر المريض</h2><button type="button" className="icon-btn" onClick={() => setQrOpen(false)} aria-label="سكّر"><X size={18} /></button></div>
+            <div className="drawer-b" style={{ textAlign: 'center' }}>
+              {qrErr ? <div className="err">{qrErr}</div> : !qr ? <div className="muted">عم يجيب الكود…</div> : (
+                <>
+                  <div style={{ fontWeight: 700, marginBottom: 10 }}>{qr.name}</div>
+                  <div style={{ background: '#fff', display: 'inline-block', padding: 16, borderRadius: 12 }} role="img" aria-label={`كود QR بيفتح ${qr.url}`} dangerouslySetInnerHTML={{ __html: qr.svg }} />
+                  <p className="muted" style={{ marginTop: 10 }}>خلّي المريض يصوّر الكود بكاميرا تلفونه ليحجز موعده لحاله.</p>
+                </>
+              )}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
