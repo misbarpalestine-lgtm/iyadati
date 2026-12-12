@@ -40,7 +40,7 @@ export default async function DoctorsAdmin({ searchParams }: { searchParams: Pro
           </section>
         )}
 
-        <div className="grid" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.4fr)' }}>
+        <div className="grid grid-doctors">
           <section className="card" aria-label="الدكاترة">
             <div className="card-h"><h2 className="spacer">الدكاترة</h2><span className="muted">{ar(doctors.filter((d) => d.active).length)} فعّال</span></div>
             {doctors.map((d) => (
