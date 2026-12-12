@@ -69,7 +69,7 @@ export default function Shell({ nav, badges, alerts, user, clinicName, tz, canBo
     <div className={`shell${mini ? ' mini' : ''}${open ? ' open' : ''}`}>
       <div className="scrim" onClick={() => setOpen(false)} />
       <aside className="side" aria-label="القائمة الرئيسية">
-        <Link href={nav[0]?.items[0]?.href ?? '/'} className="side-brand" aria-label="عيادتي — الرئيسية"><Logo variant="dark" size={mini ? 40 : 44} /></Link>
+        <Link href={nav[0]?.items[0]?.href ?? '/'} className="side-brand" aria-label="عيادتي — الرئيسية"><Logo variant="dark" size={mini ? 40 : 44} clinicName={mini ? undefined : clinicName} /></Link>
         <nav>
           {nav.map((g, i) => (
             <div key={i}>

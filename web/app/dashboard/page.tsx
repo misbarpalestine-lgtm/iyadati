@@ -23,7 +23,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   return (
     <AppShell me={m} day={day}>
       <AutoRefresh />
-      <PageHead title="نظرة عامة على المركز الطبي" sub="متابعة المواعيد والأطباء وحركة المرضى لحظة بلحظة">
+      <PageHead title={sh.clinicName || 'نظرة عامة على المركز الطبي'} sub="متابعة المواعيد والأطباء وحركة المرضى لحظة بلحظة">
         <span className={`pill ${d.docsAvail > 0 ? 't-mint' : 't-gray'}`} style={{ fontSize: 14, padding: '8px 14px' }}>● {d.isToday ? (d.docsAvail > 0 ? 'المركز يعمل' : 'ما في أطباء متاحين هلّق') : 'يوم غير اليوم'}</span>
       </PageHead>
       <div className="dash">

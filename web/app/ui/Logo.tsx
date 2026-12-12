@@ -9,13 +9,15 @@ export function LogoMark({ size = 40, variant = 'dark' }: { size?: number; varia
     </svg>
   );
 }
-export default function Logo({ variant = 'dark', size = 40, tagline = true }: { variant?: 'dark' | 'light'; size?: number; tagline?: boolean }) {
+export default function Logo({ variant = 'dark', size = 40, tagline = true, clinicName }: { variant?: 'dark' | 'light'; size?: number; tagline?: boolean; clinicName?: string }) {
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
       <LogoMark size={size} variant={variant} />
       <span className="txt">
         <span style={{ display: 'block', fontSize: size * 0.55, fontWeight: 800, lineHeight: 1.1, color: variant === 'dark' ? '#fff' : 'var(--c-text)' }}>عيادتي</span>
-        {tagline && <span style={{ display: 'block', fontSize: Math.max(11, size * 0.28), color: variant === 'dark' ? '#8FB0CF' : 'var(--c-muted)', fontWeight: 600 }}>الإدارة الطبية الذكية</span>}
+        {clinicName
+          ? <span style={{ display: 'block', fontSize: Math.max(11, size * 0.28), color: variant === 'dark' ? '#8FB0CF' : 'var(--c-muted)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: size * 4 }}>{clinicName}</span>
+          : tagline && <span style={{ display: 'block', fontSize: Math.max(11, size * 0.28), color: variant === 'dark' ? '#8FB0CF' : 'var(--c-muted)', fontWeight: 600 }}>الإدارة الطبية الذكية</span>}
       </span>
     </span>
   );
