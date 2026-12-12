@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { pool } from '@/lib/db';
-// @ts-expect-error — ملف .mjs بدون أنواع، بس شغال تمام من جوا Next (Node runtime)
 import { dispatchOnce } from '@/lib/dispatch.mjs';
 
 export const runtime = 'nodejs';
