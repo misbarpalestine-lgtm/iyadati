@@ -12,3 +12,4 @@ async function act(fd: FormData, f: (uid: string, clinic: string) => Promise<str
 }
 export async function wlAdd(fd: FormData) { await act(fd, async (u, c) => { await R.addWaiting(u, c, s(fd, 'doctor'), s(fd, 'day'), s(fd, 'name'), s(fd, 'phone')); return 'انضاف لقائمة الانتظار'; }); }
 export async function wlRemove(fd: FormData) { await act(fd, async (u) => { await R.removeWaiting(u, s(fd, 'id')); return 'انشال من القائمة'; }); }
+export async function wlRemoveGroup(fd: FormData) { await act(fd, async (u) => { await R.removeWaitingGroup(u, s(fd, 'replaces')); return 'انشالوا من القائمة'; }); }

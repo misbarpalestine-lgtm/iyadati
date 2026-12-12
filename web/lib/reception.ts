@@ -197,6 +197,11 @@ export async function removeWaiting(uid: string, waitingId: string) {
   await asUser(uid, (c) => c.query(`update waiting_list set status = 'left' where id = $1 and status = 'waiting'`, [waitingId]));
 }
 
+/** بشيل كل صفوف "بدي أقرب" المجمّعة سوا (نفس الموعد يلي بدها تتبدّل)، للعرض المجمّع بصفحة الانتظار. */
+export async function removeWaitingGroup(uid: string, replacesAppointment: string) {
+  await asUser(uid, (c) => c.query(`update waiting_list set status = 'left' where replaces_appointment = $1 and status = 'waiting'`, [replacesAppointment]));
+}
+
 /** بيجهّز رابط واتساب للعرض، مع رابط عيلة إضافي (الروابط القديمة بتضل شغّالة). */
 export async function offerWhatsapp(uid: string, offerId: string, baseUrl: string) {
   return asUser(uid, async (c) => {
