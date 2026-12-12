@@ -33,6 +33,7 @@ export function navFor(role: Role): NavGroup[] {
     { href: '/admin', label: 'الحسابات والصلاحيات', icon: 'shield' },
     { href: '/admin/settings', label: 'الإعدادات', icon: 'settings' },
     { href: '/admin/qr', label: 'كود المستوصف', icon: 'qr' },
+    { href: '/admin/export', label: 'نسخة احتياطية', icon: 'download' },
   ] });
   return g;
 }
