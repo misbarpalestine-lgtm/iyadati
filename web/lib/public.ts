@@ -36,6 +36,6 @@ export async function daySchedule(slug: string, day: string, tz = 'Asia/Hebron')
 }
 
 export async function bookPublic(slug: string, doctor: string, startIso: string, name: string, phone: string, device: string, ip: string | null) {
-  return asAnon(async (c) => (await c.query<{ r: { ok: boolean; appointment_id?: string; error?: string } }>(
+  return asAnon(async (c) => (await c.query<{ r: { ok: boolean; appointment_id?: string; link_token?: string | null; error?: string } }>(
     'select book_public($1, $2::uuid, $3::timestamptz, $4, $5, $6, $7) r', [slug, doctor, startIso, name, phone, device, ip])).rows[0].r);
 }

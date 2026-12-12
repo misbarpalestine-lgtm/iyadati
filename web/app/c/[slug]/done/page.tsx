@@ -24,7 +24,15 @@ export default async function Done({ params, searchParams }: { params: Promise<{
         {doc && <div style={{ fontWeight: 700, fontSize: 17, marginTop: 4 }}>{doc.name}{doc.specialty ? ` · ${doc.specialty}` : ''}</div>}
         <div style={{ fontWeight: 600, marginTop: 4 }}>{fmtDay} · الساعة <span dir="ltr">{time}</span></div>
       </div>
-      <p className="muted" style={{ marginTop: 14 }}>صوّر هالشاشة عشان تتذكر الموعد. بدك تلغي أو تغيّر؟ تواصل مع الاستقبال.</p>
+      {sp.link ? (
+        <div className="card" style={{ padding: 16, marginTop: 14, textAlign: 'center' }}>
+          <p style={{ margin: '0 0 10px', fontWeight: 600 }}>صفحتك الخاصة — فيها موعدك وفيها تقدر تلغي أو تطلب موعد أقرب</p>
+          <a className="btn" href={`/p/${encodeURIComponent(sp.link)}`}>افتح صفحتي</a>
+          <p className="muted" style={{ marginTop: 10, fontSize: 13 }}>احتفظ فيها — هيك ما بتحتاج تتواصل مع الاستقبال لأي تغيير بسيط.</p>
+        </div>
+      ) : (
+        <p className="muted" style={{ marginTop: 14 }}>صوّر هالشاشة عشان تتذكر الموعد. بدك تلغي أو تغيّر؟ تواصل مع الاستقبال.</p>
+      )}
       <a className="btn ghost" href={`/c/${encodeURIComponent(slug)}`} style={{ marginTop: 6 }}>رجوع للمواعيد</a>
     </main>
   );

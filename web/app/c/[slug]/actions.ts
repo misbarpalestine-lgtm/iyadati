@@ -28,5 +28,6 @@ export async function publicBook(fd: FormData) {
   try { r = await bookPublic(slug, doctor, t, String(fd.get('name') || ''), String(fd.get('phone') || ''), dev, ip); }
   catch { back('unknown'); }
   if (!r!.ok) back(r!.error || 'unknown');
-  redirect(`/c/${encodeURIComponent(slug)}/done?doctor=${doctor}&t=${encodeURIComponent(t)}&day=${day}`);
+  const linkQ = r!.link_token ? `&link=${encodeURIComponent(r!.link_token)}` : '';
+  redirect(`/c/${encodeURIComponent(slug)}/done?doctor=${doctor}&t=${encodeURIComponent(t)}&day=${day}${linkQ}`);
 }

@@ -10,6 +10,7 @@ export function navFor(role: Role): NavGroup[] {
     g.push({ items: [
       { href: '/dashboard', label: 'مركز القيادة', icon: 'home' },
       { href: '/reception', label: 'مركز الاستقبال', icon: 'headset' },
+      { href: '/reception/new', label: 'الحجوزات الجديدة', icon: 'bell', badge: 'newbk' },
       { href: '/calendar', label: 'تقويم المواعيد', icon: 'calendar' },
       ...(MGR.includes(role) ? [{ href: '/admin/doctors', label: 'الأطباء والتخصصات', icon: 'stethoscope' }] : []),
       { href: '/patients', label: 'المرضى والعائلات', icon: 'users' },

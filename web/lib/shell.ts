@@ -14,6 +14,7 @@ export async function shellData(m: Me): Promise<ShellData> {
         (select count(*)::int from waiting_list w where w.clinic_id = $1 and w.status = 'waiting') waitlist,
         (select count(*)::int from slot_offers o where o.clinic_id = $1 and o.status in ('draft','pending')) offers,
         (select count(*)::int from appointment_notices n where n.clinic_id = $1 and n.notified_at is null) notices,
+        (select count(*)::int from appointments a where a.clinic_id = $1 and a.source = 'public' and a.seen_at is null and a.status <> 'cancelled') newbk,
         (select count(*)::int from slot_offers where clinic_id = $1 and status = 'draft') drafts,
         (select count(*)::int from slot_offers where clinic_id = $1 and status = 'pending' and expires_at < now() + interval '3 min') soon,
         (select count(*)::int from appointments where clinic_id = $1 and status = 'arrived' and arrived_at < now() - interval '45 min') long_wait,
@@ -21,7 +22,7 @@ export async function shellData(m: Me): Promise<ShellData> {
         (select coalesce(json_agg(json_build_object('id', id, 'name', full_name, 'mins', ceil(extract(epoch from (state_until - now()))/60)::int)), '[]') from doctors where clinic_id = $1 and active and state = 'late') late,
         (select coalesce(json_agg(distinct jsonb_build_object('id', d.id, 'name', d.full_name)), '[]') from doctor_time_off t join doctors d on d.id = t.doctor_id where t.clinic_id = $1 and now() between t.starts_at and t.ends_at) off`,
       [m.clinicId, cl.timezone])).rows[0];
-    const b = { queue: r.queue, waitlist: r.waitlist, offers: r.offers, notices: r.notices };
+    const b = { queue: r.queue, waitlist: r.waitlist, offers: r.offers, notices: r.notices, newbk: r.newbk };
     const alerts: ShellData['alerts'] = [];
     if (r.drafts) alerts.push({ kind: 'offer', text: `${r.drafts} موعد شاغر جاهز للاستعادة — لازم ينبعت العرض`, href: '/recovery', tone: 'primary' });
     if (r.soon) alerts.push({ kind: 'expiring', text: `${r.soon} عرض استعادة مهلته قربت تخلص`, href: '/recovery', tone: 'orange' });
@@ -31,6 +32,7 @@ export async function shellData(m: Me): Promise<ShellData> {
     const orph = (await c.query<{ n: number }>('select count(*)::int n from admin_orphan_appointments($1)', [m.clinicId])).rows[0]?.n ?? 0;
     if (orph) alerts.push({ kind: 'conflict', text: `${orph} موعد صار برّا دوام الدكتور — لازم نقل أو إلغاء`, href: '/reception', tone: 'coral' });
     if (b.notices) alerts.push({ kind: 'notices', text: `${b.notices} مريض لازم ينبلّغ بتغيير موعده`, href: '/comms', tone: 'primary' });
+    if (b.newbk) alerts.push({ kind: 'newbk', text: `${b.newbk} حجز جديد من الصفحة لسا ما انشاف`, href: '/reception/new', tone: 'primary' });
     if (r.cancelled) alerts.push({ kind: 'cancel', text: `${r.cancelled} موعد انلغى بآخر ساعة`, href: '/recovery', tone: 'coral' });
     return { badges: b, alerts, clinicName: cl.name, tz: cl.timezone };
   });

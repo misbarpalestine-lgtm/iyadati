@@ -13,6 +13,10 @@ export type Offer = {
   id: string; status: 'draft' | 'pending'; expires_at: string | null; patient_name: string; phone: string;
   doctor_name: string; starts_at: string; time: string; day: string;
 };
+export type NewBooking = {
+  id: string; patient_name: string; phone: string; doctor_name: string; doctor_id: string;
+  starts_at: string; day: string; time: string; created_at: string;
+};
 
 export class UserError extends Error {}
 
@@ -171,6 +175,22 @@ export async function addWaiting(uid: string, clinicId: string, doctorId: string
       await c.query('insert into waiting_list (clinic_id, doctor_id, patient_id, wanted_date) values ($1,$2,$3,$4)', [clinicId, doctorId, pid, day]);
     });
   } catch (e) { if (e instanceof UserError) throw e; friendly(e); }
+}
+
+/** الحجوزات الجديدة من الصفحة العامة يلي الاستقبال لسا ما شافها */
+export async function listNewBookings(uid: string, clinicId: string) {
+  return asUser(uid, async (c) => (await c.query<NewBooking>(
+    `select a.id, p.full_name patient_name, p.phone, d.full_name doctor_name, d.id doctor_id,
+            a.starts_at::text, to_char(a.starts_at at time zone cl.timezone, 'YYYY-MM-DD') day,
+            to_char(a.starts_at at time zone cl.timezone, 'HH24:MI') time,
+            to_char(a.created_at at time zone cl.timezone, 'YYYY-MM-DD HH24:MI') created_at
+       from appointments a join patients p on p.id = a.patient_id join doctors d on d.id = a.doctor_id join clinics cl on cl.id = a.clinic_id
+      where a.clinic_id = $1 and a.source = 'public' and a.seen_at is null and a.status <> 'cancelled'
+      order by a.created_at desc`, [clinicId])).rows);
+}
+
+export async function markBookingSeen(uid: string, apptId: string) {
+  await asUser(uid, (c) => c.query('select mark_booking_seen($1)', [apptId]));
 }
 
 export async function removeWaiting(uid: string, waitingId: string) {

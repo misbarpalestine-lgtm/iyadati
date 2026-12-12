@@ -22,7 +22,9 @@ export async function GET(req: Request) {
   if (!authorized(req)) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   let swept = 0;
   try { swept = (await pool.query('select sweep_offers() n')).rows[0].n ?? 0; } catch (e) { console.error('sweep failed', e); }
+  let reminders = 0;
+  try { reminders = (await pool.query('select sweep_appointment_reminders() n')).rows[0].n ?? 0; } catch (e) { console.error('reminders failed', e); }
   let push;
   try { push = await dispatchOnce(pool); } catch (e) { console.error('push failed', e); push = { error: String(e) }; }
-  return NextResponse.json({ ok: true, swept, push }, { headers: { 'cache-control': 'no-store' } });
+  return NextResponse.json({ ok: true, swept, reminders, push }, { headers: { 'cache-control': 'no-store' } });
 }
