@@ -181,8 +181,8 @@ export async function addWaiting(uid: string, clinicId: string, doctorId: string
 export async function listNewBookings(uid: string, clinicId: string) {
   return asUser(uid, async (c) => (await c.query<NewBooking>(
     `select a.id, p.full_name patient_name, p.phone, d.full_name doctor_name, d.id doctor_id,
-            a.starts_at::text, to_char(a.starts_at at time zone cl.timezone, 'YYYY-MM-DD') day,
-            to_char(a.starts_at at time zone cl.timezone, 'HH24:MI') time,
+            a.starts_at::text, to_char(a.starts_at at time zone cl.timezone, 'YYYY-MM-DD') as day,
+            to_char(a.starts_at at time zone cl.timezone, 'HH24:MI') as time,
             to_char(a.created_at at time zone cl.timezone, 'YYYY-MM-DD HH24:MI') created_at
        from appointments a join patients p on p.id = a.patient_id join doctors d on d.id = a.doctor_id join clinics cl on cl.id = a.clinic_id
       where a.clinic_id = $1 and a.source = 'public' and a.seen_at is null and a.status <> 'cancelled'
