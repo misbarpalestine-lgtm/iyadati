@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { requireRole } from '@/lib/auth';
 import { doctorMonth } from '@/lib/doctor';
 import { LogoMark } from '@/app/ui/Logo';
+import QrButton from '@/app/ui/QrButton';
 
 export const dynamic = 'force-dynamic';
 const ar = (n: number | string) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
@@ -29,7 +30,10 @@ export default async function DoctorMonth({ searchParams }: { searchParams: Prom
       <header className="top" style={{ padding: '12px 16px', borderRadius: '0 0 18px 18px' }}>
         <LogoMark size={34} />
         <span className="spacer" style={{ lineHeight: 1.25 }}><b style={{ display: 'block' }}>{doctor.full_name}</b><span className="sub">مواعيد الشهر</span></span>
-        <Link className="btn ghost sm" href="/doctor" style={{ minHeight: 32 }}>رجوع لليوم</Link>
+        <div className="top-actions">
+          <QrButton />
+          <Link className="btn ghost sm" href="/doctor" style={{ minHeight: 32 }}>رجوع لليوم</Link>
+        </div>
       </header>
       <main style={{ padding: 14, display: 'grid', gap: 11 }}>
         <div className="card" style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>

@@ -6,6 +6,7 @@ import AutoRefresh from './AutoRefresh';
 import Onboarding from '@/app/Onboarding';
 import { vapidPublic } from '@/lib/push';
 import { LogoMark } from '@/app/ui/Logo';
+import QrButton from '@/app/ui/QrButton';
 
 export const dynamic = 'force-dynamic';
 const ar = (n: number | string) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
@@ -33,9 +34,12 @@ export default async function DoctorPage() {
       <header className="top" style={{ padding: '12px 16px', borderRadius: '0 0 18px 18px' }}>
         <LogoMark size={34} />
         <span className="spacer" style={{ lineHeight: 1.25 }}><b style={{ display: 'block' }}>{doctor.full_name}</b><span className="sub">{doctor.specialty ?? ''}{doctor.specialty ? ' · ' : ''}{doctor.clinic}</span></span>
-        <a className="btn ghost sm" href="/doctor/month" style={{ minHeight: 32 }}>مواعيد الشهر</a>
-        <a className="btn ghost sm" href="/change-password" style={{ minHeight: 32 }}>كلمة السر</a>
-        <form action="/logout" method="post"><button className="btn ghost sm" style={{ minHeight: 32 }}>خروج</button></form>
+        <div className="top-actions">
+          <a className="btn ghost sm" href="/doctor/month" style={{ minHeight: 32 }}>مواعيد الشهر</a>
+          <QrButton />
+          <a className="btn ghost sm" href="/change-password" style={{ minHeight: 32 }}>كلمة السر</a>
+          <form action="/logout" method="post"><button className="btn ghost sm" style={{ minHeight: 32 }}>خروج</button></form>
+        </div>
       </header>
 
       <main style={{ padding: 14, display: 'grid', gap: 11 }}>
