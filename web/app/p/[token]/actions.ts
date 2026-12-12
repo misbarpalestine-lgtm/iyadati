@@ -1,6 +1,6 @@
 'use server';
 import { redirect } from 'next/navigation';
-import { cancelOwn, respond, validToken, reschedule, wantEarlier, ackMove } from '@/lib/patient';
+import { cancelOwn, respond, validToken, reschedule, wantEarlier, ackMove, rate } from '@/lib/patient';
 
 const s = (fd: FormData, k: string) => String(fd.get(k) || '');
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -39,4 +39,12 @@ export async function ackMoveAction(fd: FormData) {
   if (!validToken(t) || !UUID.test(id)) redirect('/');
   const r = await ackMove(t, id);
   redirect(`/p/${t}?${r.ok ? 'msg=move_ok' : 'err=' + encodeURIComponent(r.error || 'error')}`);
+}
+
+export async function rateAction(fd: FormData) {
+  const t = s(fd, 'token'), id = s(fd, 'id'), rating = Number(s(fd, 'rating'));
+  const comment = s(fd, 'comment').slice(0, 500);
+  if (!validToken(t) || !UUID.test(id) || !Number.isInteger(rating) || rating < 1 || rating > 5) redirect('/');
+  await rate(t, id, rating, comment || null);
+  redirect(`/p/${t}?msg=rated`);
 }

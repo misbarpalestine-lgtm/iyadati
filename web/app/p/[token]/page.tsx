@@ -1,10 +1,11 @@
 import { LogoMark } from '@/app/ui/Logo';
 import type { Metadata } from 'next';
-import { family, offer as getOffer } from '@/lib/patient';
+import { family, offer as getOffer, recentVisits } from '@/lib/patient';
 import { cancelAction, respondAction, earlierAction, ackMoveAction } from './actions';
 import Countdown from './Countdown';
 import Onboarding from '@/app/Onboarding';
 import TestNotify from './TestNotify';
+import RateVisit from './RateVisit';
 import { vapidPublic } from '@/lib/push';
 
 export const dynamic = 'force-dynamic';
@@ -34,6 +35,7 @@ const MSG: Record<string, string> = {
   moved: 'تأجّل الموعد. موعدك القديم صار متاح لغيرك.',
   earlier_on: 'تمام. إذا فضي موعد أقرب عند نفس الدكتور، المستوصف بيبعتلك. إذا قبلته، موعدك الحالي بينلغى لحاله.',
   earlier_off: 'طلعت من قائمة الانتظار.',
+  rated: 'شكرًا، وصلنا تقييمك.',
 };
 const ERR: Record<string, string> = {
   'not found': 'الموعد مش موجود.',
@@ -82,6 +84,8 @@ export default async function PatientPage({ params, searchParams }: {
     );
   }
   const off = sp.offer ? await getOffer(token, sp.offer) : null;
+  const visits = await recentVisits(token);
+  const unrated = visits.filter((v) => v.rating == null);
   const today = fam.appts.filter((a) => a.is_today && (a.status === 'arrived' || a.status === 'in_room'));
   const upcoming = fam.appts.filter((a) => !today.includes(a));
   const slug = fam.appts[0]?.clinic_slug;
@@ -135,6 +139,14 @@ export default async function PatientPage({ params, searchParams }: {
         </section>
       ))}
 
+      {unrated.length > 0 && !sp.msg && (
+        <section className="card" style={{ padding: 16 }} aria-label="تقييم آخر زيارة">
+          <div style={{ fontWeight: 700 }}>{unrated[0].patient_name} · {unrated[0].doctor_name}{unrated[0].specialty ? ` — ${unrated[0].specialty}` : ''}</div>
+          <div className="muted" style={{ fontSize: 13 }}>{fmtDay(new Date(unrated[0].starts_at))}</div>
+          <RateVisit token={token} appointmentId={unrated[0].appointment_id} />
+        </section>
+      )}
+
       <section className="card" aria-label="مواعيد العيلة">
         <div className="card-h"><h2 className="spacer">مواعيد العيلة ع هالرقم</h2><span className="muted">{ar(upcoming.length)}</span></div>
         {upcoming.length === 0 && <div className="row muted">ما في مواعيد جاية.</div>}
@@ -179,6 +191,19 @@ export default async function PatientPage({ params, searchParams }: {
           </div>
         ))}
       </section>
+
+      {visits.length > 0 && (
+        <section className="card" aria-label="زياراتكم السابقة">
+          <div className="card-h"><h2 className="spacer">زياراتكم السابقة</h2></div>
+          {visits.map((v) => (
+            <div key={v.appointment_id} style={{ padding: '10px 16px', borderBottom: '1px solid var(--line2)' }}>
+              <div style={{ fontWeight: 600 }}>{v.patient_name} · {v.doctor_name}</div>
+              <div className="muted" style={{ fontSize: 13 }}>{fmtDay(new Date(v.starts_at))}</div>
+              {v.rating != null && <div className="muted" style={{ fontSize: 13, marginTop: 2 }}>تقييمك: {'★'.repeat(v.rating)}{'☆'.repeat(5 - v.rating)}</div>}
+            </div>
+          ))}
+        </section>
+      )}
 
       {slug && <a href={`/c/${encodeURIComponent(slug)}`} className="btn ghost" style={{ justifyContent: 'center' }}>شوف مين مداوم واحجز موعد</a>}
       <p className="muted" style={{ textAlign: 'center', margin: 0 }}>هالرابط خاص بعيلتك. لا تبعته لحدا.</p>

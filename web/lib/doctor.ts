@@ -21,7 +21,7 @@ export async function doctorDay(uid: string) {
   });
 }
 
-export type MAppt = { id: string; day: string; time: string; name: string; status: string };
+export type MAppt = { id: string; day: string; time: string; name: string; status: string; note: string | null; rating: number | null };
 
 /** مواعيد الدكتور لشهر كامل (افتراضيًا الشهر الحالي) — للمراجعة، مش للعمل اليومي. */
 export async function doctorMonth(uid: string, month?: string) {
@@ -41,7 +41,7 @@ export async function doctorMonth(uid: string, month?: string) {
     const start = m.rows[0].start;
     const ap = await c.query<MAppt>(
       `select a.id, to_char(a.starts_at at time zone $2, 'YYYY-MM-DD') as day, to_char(a.starts_at at time zone $2, 'HH24:MI') as time,
-              p.full_name as name, a.status
+              p.full_name as name, a.status, a.doctor_note as note, a.rating as rating
          from appointments a join patients p on p.id = a.patient_id
         where a.doctor_id = $1 and a.status <> 'cancelled'
           and (a.starts_at at time zone $2) >= $3::date and (a.starts_at at time zone $2) < ($3::date + interval '1 month')
@@ -55,4 +55,9 @@ export async function callNext(uid: string) {
 }
 export async function setState(uid: string, state: 'available' | 'late' | 'break', minutes: number | null) {
   await asUser(uid, (c) => c.query('select doctor_set_state($1, $2)', [state, minutes]));
+}
+
+/** ملاحظة بسيطة للدكتور على زيارة خلصت (سجل مريض) */
+export async function setNote(uid: string, apptId: string, note: string) {
+  await asUser(uid, (c) => c.query('select doctor_set_note($1, $2)', [apptId, note]));
 }

@@ -3,6 +3,7 @@ import { requireRole } from '@/lib/auth';
 import { doctorMonth } from '@/lib/doctor';
 import { LogoMark } from '@/app/ui/Logo';
 import QrButton from '@/app/ui/QrButton';
+import NoteBox from './NoteBox';
 
 export const dynamic = 'force-dynamic';
 const ar = (n: number | string) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
@@ -48,10 +49,13 @@ export default async function DoctorMonth({ searchParams }: { searchParams: Prom
           <section key={day} className="card" aria-label={fmtDay(day)}>
             <div className="card-h"><h2 className="spacer" style={{ fontSize: 15 }}>{fmtDay(day)}</h2><span className="muted">{ar(byDay.get(day)!.length)}</span></div>
             {byDay.get(day)!.map((a) => (
-              <div className="row" key={a.id}>
-                <span className="time" dir="ltr">{a.time}</span>
-                <span className="spacer">{a.name}</span>
-                <span className={`pill s-${a.status}`}>{ST[a.status] ?? a.status}</span>
+              <div key={a.id} style={{ padding: '8px 16px', borderBottom: '1px solid var(--line2)' }}>
+                <div className="row" style={{ padding: 0, border: 0 }}>
+                  <span className="time" dir="ltr">{a.time}</span>
+                  <span className="spacer">{a.name}</span>
+                  <span className={`pill s-${a.status}`}>{ST[a.status] ?? a.status}</span>
+                </div>
+                {a.status === 'done' && <NoteBox id={a.id} note={a.note} rating={a.rating} />}
               </div>
             ))}
           </section>

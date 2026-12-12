@@ -60,3 +60,24 @@ export async function wantEarlier(token: string, appointmentId: string, on: bool
 export async function ackMove(token: string, appointmentId: string) {
   return asAnon(async (c) => (await c.query<{ r: { ok: boolean; error?: string } }>('select patient_ack_move($1, $2::uuid) r', [token, appointmentId])).rows[0].r);
 }
+
+export type Visit = { appointment_id: string; patient_name: string; doctor_name: string; specialty: string | null; starts_at: Date; rating: number | null; rating_comment: string | null };
+
+/** آخر الزيارات اللي خلصت (آخر ٣٠ يوم) — لعرضها وتقييمها من رابط المريض */
+export async function recentVisits(token: string) {
+  if (!validToken(token)) return [];
+  return asAnon(async (c) => (await c.query<Visit>('select * from family_recent_visits($1)', [token])).rows);
+}
+
+/** تقييم بسيط ١-٥ لزيارة خلصت، مرة وحدة لكل زيارة */
+export async function rate(token: string, appointmentId: string, rating: number, comment: string | null) {
+  return asAnon(async (c) => {
+    try {
+      await c.query('select rate_appointment($1, $2::uuid, $3, $4)', [token, appointmentId, rating, comment]);
+      return { ok: true };
+    } catch (e) {
+      const m = (e as { message?: string }).message || 'error';
+      return { ok: false, error: m };
+    }
+  });
+}

@@ -17,6 +17,10 @@ export type NewBooking = {
   id: string; patient_name: string; phone: string; doctor_name: string; doctor_id: string;
   starts_at: string; day: string; time: string; created_at: string;
 };
+export type AllBooking = {
+  id: string; patient_name: string; phone: string; doctor_name: string; doctor_id: string;
+  day: string; time: string; status: string; source: string;
+};
 
 export class UserError extends Error {}
 
@@ -187,6 +191,21 @@ export async function listNewBookings(uid: string, clinicId: string) {
        from appointments a join patients p on p.id = a.patient_id join doctors d on d.id = a.doctor_id join clinics cl on cl.id = a.clinic_id
       where a.clinic_id = $1 and a.source = 'public' and a.seen_at is null and a.status <> 'cancelled'
       order by a.created_at desc`, [clinicId])).rows);
+}
+
+/** كل الحجوزات (مش بس الجديدة) المرتبطة باليوم/الأسبوع/الشهر الحالي — بتوقيت العيادة */
+export async function listBookings(uid: string, clinicId: string, period: 'day' | 'week' | 'month') {
+  const trunc = period === 'day' ? 'day' : period === 'week' ? 'week' : 'month';
+  const span = period === 'day' ? '1 day' : period === 'week' ? '7 days' : '1 month';
+  return asUser(uid, async (c) => (await c.query<AllBooking>(
+    `select a.id, p.full_name patient_name, p.phone, d.full_name doctor_name, d.id doctor_id,
+            to_char(a.starts_at at time zone cl.timezone, 'YYYY-MM-DD') as day,
+            to_char(a.starts_at at time zone cl.timezone, 'HH24:MI') as time, a.status, a.source
+       from appointments a join patients p on p.id = a.patient_id join doctors d on d.id = a.doctor_id join clinics cl on cl.id = a.clinic_id
+      where a.clinic_id = $1 and a.status <> 'cancelled'
+        and (a.starts_at at time zone cl.timezone) >= date_trunc($2, now() at time zone cl.timezone)
+        and (a.starts_at at time zone cl.timezone) < date_trunc($2, now() at time zone cl.timezone) + $3::interval
+      order by a.starts_at`, [clinicId, trunc, span])).rows);
 }
 
 export async function markBookingSeen(uid: string, apptId: string) {

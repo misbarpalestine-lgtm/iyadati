@@ -29,8 +29,8 @@ export default async function PatientsPage({ searchParams }: { searchParams: Pro
     if (sp.id && /^[0-9a-f-]{36}$/i.test(sp.id)) {
       const p = (await c.query<{ id: string; full_name: string; phone: string; created: string }>(`select id, full_name, phone, to_char(created_at, 'YYYY-MM-DD') created from patients where id = $1 and clinic_id = $2`, [sp.id, m.clinicId])).rows[0];
       if (p) {
-        const appts = (await c.query<{ id: string; at: string; day: string; doctor: string; doctor_id: string; status: string; future: boolean }>(
-          `select a.id, to_char(a.starts_at at time zone cl.timezone, 'YYYY-MM-DD HH24:MI') as at, to_char(a.starts_at at time zone cl.timezone, 'YYYY-MM-DD') as day, d.full_name doctor, d.id doctor_id, a.status, a.starts_at > now() future
+        const appts = (await c.query<{ id: string; at: string; day: string; doctor: string; doctor_id: string; status: string; future: boolean; note: string | null; rating: number | null }>(
+          `select a.id, to_char(a.starts_at at time zone cl.timezone, 'YYYY-MM-DD HH24:MI') as at, to_char(a.starts_at at time zone cl.timezone, 'YYYY-MM-DD') as day, d.full_name doctor, d.id doctor_id, a.status, a.starts_at > now() future, a.doctor_note as note, a.rating as rating
              from appointments a join doctors d on d.id = a.doctor_id join clinics cl on cl.id = a.clinic_id where a.patient_id = $1 order by a.starts_at desc`, [p.id])).rows;
         const fam = (await c.query<{ id: string; full_name: string }>('select id, full_name from patients where clinic_id = $1 and phone = $2 and id <> $3 order by full_name', [m.clinicId, p.phone, p.id])).rows;
         const wl = (await c.query<{ id: string; doctor: string; wanted: string; status: string }>(
@@ -82,8 +82,12 @@ export default async function PatientsPage({ searchParams }: { searchParams: Pro
               </div>
               <div><h3 style={{ fontSize: 15, margin: '0 0 6px' }}>المواعيد</h3>
                 {d.appts.length === 0 ? <div className="muted">ما في مواعيد.</div> : d.appts.map((a) => (
-                  <Link key={a.id} href={`/reception?doctor=${a.doctor_id}&day=${a.day}&appt=${a.id}`} className="row" style={{ padding: '6px 0', color: 'inherit', textDecoration: 'none' }}>
-                    <span dir="ltr">{a.at}</span><span className="spacer">{a.doctor}</span><span className={`pill s-${a.status}`}>{ST[a.status]}</span></Link>))}
+                  <div key={a.id} style={{ padding: '6px 0', borderBottom: '1px solid var(--line2)' }}>
+                    <Link href={`/reception?doctor=${a.doctor_id}&day=${a.day}&appt=${a.id}`} className="row" style={{ padding: 0, border: 0, color: 'inherit', textDecoration: 'none' }}>
+                      <span dir="ltr">{a.at}</span><span className="spacer">{a.doctor}</span><span className={`pill s-${a.status}`}>{ST[a.status]}</span></Link>
+                    {a.note && <div className="muted" style={{ fontSize: 13, marginTop: 2 }}>📝 {a.note}</div>}
+                    {a.rating != null && <div className="muted" style={{ fontSize: 13 }}>تقييم المريض: {'★'.repeat(a.rating)}{'☆'.repeat(5 - a.rating)}</div>}
+                  </div>))}
               </div>
               <div><h3 style={{ fontSize: 15, margin: '0 0 6px' }}>قائمة الانتظار</h3>
                 {d.wl.length === 0 ? <div className="muted">مش بالقائمة.</div> : d.wl.map((w) => <Link key={w.id} href={`/waitlist?id=${w.id}`} className="row" style={{ padding: '6px 0' }}>{w.doctor} · {w.wanted}</Link>)}
