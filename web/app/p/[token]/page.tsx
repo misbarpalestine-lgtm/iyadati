@@ -8,7 +8,17 @@ import { vapidPublic } from '@/lib/push';
 
 export const dynamic = 'force-dynamic';
 // الرابط سرّي: ما بينفهرس، وما بيطلع بالـ Referer
-export const metadata: Metadata = { title: 'مواعيدي — عيادتي', robots: { index: false, follow: false }, referrer: 'no-referrer' };
+// manifest خاص بالتوكِن: لما يضيفها المريض عالشاشة الرئيسية ترجع لنفس رابطه، مش لتسجيل دخول الموظفين
+export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
+  const { token } = await params;
+  return {
+    title: 'مواعيدي — عيادتي',
+    robots: { index: false, follow: false },
+    referrer: 'no-referrer',
+    manifest: `/p/${encodeURIComponent(token)}/manifest.webmanifest`,
+    appleWebApp: { capable: true, title: 'مواعيدي' },
+  };
+}
 
 const TZ = 'Asia/Hebron';
 const ar = (n: number | string) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
